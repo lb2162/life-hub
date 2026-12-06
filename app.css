@@ -157,3 +157,14 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--a)}
 .btn svg{width:20px;height:20px;flex:none}
 .workout svg{width:14px;height:14px}
 .link svg{width:20px;height:20px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px dashed var(--line);border-radius:20px;padding:26px 16px;margin-top:16px;cursor:pointer;background:var(--bg);transition:border-color .2s,background .2s}
+.drop.on,.drop:hover{border-color:var(--ocean);background:color-mix(in srgb,var(--ocean) 6%,var(--bg))}
+.scanbtn{display:flex;flex-direction:column;align-items:flex-start;gap:10px;border:0;border-radius:18px;padding:14px;min-height:88px;text-align:left;font-weight:800;color:#fff;background:var(--c)}
+.scanbtn svg{width:26px;height:26px}
+label.btn{cursor:pointer}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.monthnav b{font-size:17px}
+.icon-btn:disabled{opacity:.35}
+ol.steps{padding-left:22px;margin:14px 0;display:grid;gap:10px}
+ol.steps li{padding-left:4px}
+.sechead .btn svg{width:18px;height:18px}

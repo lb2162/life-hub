@@ -1,4 +1,4 @@
-// Sends the daily Life Hub reminder as a web push notification.
+// Sends the daily Nemo reminder as a web push notification.
 // Needs secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_SUBSCRIPTION (JSON from the app's Settings).
 import webpush from 'web-push';
 
