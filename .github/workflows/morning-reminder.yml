@@ -1,0 +1,28 @@
+name: Morning reminder
+on:
+  schedule:
+    # 8:30 London time. GitHub schedules run in UTC, so run at both 07:30 and 08:30 UTC
+    # and the script only sends when it is 8 o'clock in London (handles daylight saving).
+    - cron: '30 7 * * *'
+    - cron: '30 8 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Send now, whatever the time'
+        type: boolean
+        default: true
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/send-reminder.mjs
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
