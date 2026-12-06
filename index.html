@@ -418,15 +418,16 @@ const VAPID='BKYUbcGnRBH4ZCm2sovDWzM6VNCCvq7ZEIfeceOZNIMR3Zxm4dah6rQvvV8bRqNDoJQ
 const b64=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 async function notifState(){const el=$('#nstate');if(!('Notification' in window)||!('serviceWorker' in navigator)){el.textContent=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone?'On iPhone, first add this app to your Home Screen (Share, then Add to Home Screen), then open it from there.':'Notifications are not supported in this browser.';return}
  el.textContent=Notification.permission==='granted'?'Notifications are on.':Notification.permission==='denied'?'Notifications are blocked. Turn them on in your phone settings for Life Hub.':'Notifications are off.'}
-$('#notify').onclick=async()=>{try{const perm=await Notification.requestPermission();if(perm!=='granted'){notifState();return}
+$('#notify').onclick=async()=>{if(!('Notification' in window)||!('PushManager' in window)){notifState();$('#nstate').textContent+=' (Tip: you must open Life Hub from its Home Screen icon, not from Safari.)';return}$('#nstate').textContent='Asking your phone for permission…';try{const perm=await Notification.requestPermission();if(perm!=='granted'){notifState();return}
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
- $('#subout').value=JSON.stringify(sub);$('#subbox').hidden=false;notifState();toast('Notifications on')}catch(e){$('#nstate').textContent='Could not turn on notifications: '+e.message}};
+ $('#subout').value=JSON.stringify(sub);$('#subbox').hidden=false;notifState();toast('Notifications on')}catch(e){$('#nstate').textContent='Could not turn on notifications: '+(e&&e.message||e)}};
 $('#copysub').onclick=async()=>{try{await navigator.clipboard.writeText($('#subout').value);toast('Copied')}catch(e){$('#subout').select()}};
 $('#testn').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;reg.showNotification('Life Hub',{body:'This is how your 8:30 check-in reminder will look.',icon:'icon-192.png'})}catch(e){toast('Turn notifications on first')}};
 /* backup */
 $('#exp').onclick=async()=>{const all={settings:S,checkins,money,habits:H,weeks:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('lh_weeks_')).map(k=>[k.slice(9),LS.get(k.slice(3))]))};const t=JSON.stringify(all);$('#bk').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied')}catch(e){$('#bk').select()}};
 $('#imp').onclick=()=>{try{const a=JSON.parse($('#bk').value);if(a.settings)LS.set('settings',a.settings);if(a.checkins)LS.set('checkins',a.checkins);if(a.money)LS.set('money',a.money);if(a.habits)LS.set('habits_main',a.habits);for(const [k,v] of Object.entries(a.weeks||{}))LS.set('weeks_'+k,v);toast('Restored');setTimeout(()=>location.reload(),600)}catch(e){toast('That backup could not be read')}};
 notifState();
+(async()=>{try{if('Notification' in window&&Notification.permission==='granted'&&'serviceWorker' in navigator){const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){$('#subout').value=JSON.stringify(sub);$('#subbox').hidden=false}}}catch(e){}})();
 }
 </script>
 </body>
